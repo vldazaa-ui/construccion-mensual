@@ -108,7 +108,10 @@ ejecutar_protegido <- function(cuerpo, salidas = character()) {
         cat("\n[ERROR]", error_msg, "\n")
         if (nzchar(que_hacer)) cat("[QUE HACER]", que_hacer, "\n")
       }),
-    warning = function(w) { registrar("ADVERTENCIA", "R", conditionMessage(w)); invokeRestart("muffleWarning") })
+    warning = function(w) {
+      # Aviso inofensivo de R: paquete compilado con una versión de R un poco más nueva
+      if (!grepl("was built under R version", conditionMessage(w), fixed = TRUE)) registrar("ADVERTENCIA", "R", conditionMessage(w))
+      invokeRestart("muffleWarning") })
   if (estado != "FALLIDO" && n_nivel("ADVERTENCIA") > 0) estado <- "TERMINADO CON ADVERTENCIAS"
   if (is.language(salidas)) salidas <- eval(salidas, globalenv())
   cerrar_corrida(estado, error_msg, que_hacer, salidas)
