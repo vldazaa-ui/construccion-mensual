@@ -5,6 +5,10 @@ Proyecto **Construcción mensual** (Bogotá y Total nacional). Automatiza en R d
 1. **Base de datos** `base_construccion_bogota.xlsx`: serie mensual desde 2005-01, Bogotá primero y luego Total nacional, con las 70 columnas (A–BR) de la plantilla.
 2. **Informe estadístico** en Excel (26 hojas, siempre la misma estructura): toma el informe del mes anterior como modelo, lo conecta con la base y lo avanza al último mes disponible (títulos, tablas, gráficos, resaltado y ejes).
 
+## Versión en un solo archivo
+
+`construccion_mensual.R` reúne todo el código (base + informe) en un único script. Ábrelo en RStudio y pulsa *Source*: genera primero la base y luego el informe (si la base falla, no sigue). Los interruptores `ejecutar_la_base` y `ejecutar_el_informe` del inicio permiten correr solo una parte. Usa las mismas carpetas y deja los mismos resúmenes en `salidas/`.
+
 ## Requisitos
 
 - Windows con **R 4.2 o superior** ya instalado (no hace falta instalar nada más).
