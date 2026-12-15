@@ -48,7 +48,7 @@ ec_desde  <- as.Date("2022-01-01")   # EC (concreto premezclado) empieza en ener
 
 # ---- CONFIGURACIÓN DEL INFORME ------------------------------------------
 # Las rutas son relativas a la carpeta de este proyecto (o escriba una ruta completa).
-carpeta_base    <- "base_final"                    # donde EJECUTAR_BASE.bat deja la base
+carpeta_base    <- "base_final"                    # donde construccion_mensual.R deja la base
 archivo_base    <- "base_construccion_bogota.xlsx"
 carpeta_informe <- "informe"                       # aquí va el informe modelo y se guarda el nuevo
 archivo_modelo  <- "informe_cons_no_178.xlsx"      # informe modelo (con vínculos a la BD)
@@ -933,17 +933,17 @@ if (ejecutar_el_informe && estado_base != "FALLIDO") {
 # ---- 2. LEER LA BASE Y COMPROBAR SU DISPOSICIÓN -------------------------
 ruta_base <- file.path(carpeta_base, archivo_base)
 if (!file.exists(ruta_base)) parar(paste0("No encuentro la base: ", ruta_base),
-  "Corra primero EJECUTAR_BASE.bat (genera base_construccion_bogota.xlsx en la carpeta base_final) o revise la configuración de carpeta_base.")
+  "Corra primero la base con construccion_mensual.R (ejecutar_la_base = TRUE; genera base_construccion_bogota.xlsx en la carpeta base_final) o revise la configuración de carpeta_base.")
 base <- as.data.frame(read_excel(ruta_base, sheet = "Base"), check.names = FALSE)
-if (!identical(names(base)[1:3], c("Periodo", "Mes", "Ciudad"))) parar("La base no tiene Periodo / Mes / Ciudad en las columnas A:C.", "Use la base generada por EJECUTAR_BASE.bat sin modificar sus encabezados.")
-if (ncol(base) != 70) parar(paste0("La base debería tener 70 columnas (A a BR) y tiene ", ncol(base), "."), "Vuelva a generar la base con EJECUTAR_BASE.bat; no agregue ni quite columnas.")
+if (!identical(names(base)[1:3], c("Periodo", "Mes", "Ciudad"))) parar("La base no tiene Periodo / Mes / Ciudad en las columnas A:C.", "Use la base generada por construccion_mensual.R sin modificar sus encabezados.")
+if (ncol(base) != 70) parar(paste0("La base debería tener 70 columnas (A a BR) y tiene ", ncol(base), "."), "Vuelva a generar la base con construccion_mensual.R; no agregue ni quite columnas.")
 
 # Las fórmulas del informe apuntan a filas fijas: Bogotá empieza en la fila 17 con enero de 2005
 esp_bog <- which(base$Ciudad == "Bogota")
 if (length(esp_bog) == 0 || esp_bog[1] != 1 || any(diff(esp_bog) != 1))
-  parar("En la base, las filas de 'Bogota' deben ir primero y juntas.", "Vuelva a generar la base con EJECUTAR_BASE.bat; no la reordene a mano.")
+  parar("En la base, las filas de 'Bogota' deben ir primero y juntas.", "Vuelva a generar la base con construccion_mensual.R; no la reordene a mano.")
 n_mes <- (base$Periodo[esp_bog] - 2005) * 12 + base$Mes[esp_bog]
-if (!identical(as.integer(n_mes), seq_along(esp_bog))) parar("La serie de Bogota debe ser mensual y completa desde enero de 2005.", "Revise la base: faltan o sobran meses. Regenérela con EJECUTAR_BASE.bat.")
+if (!identical(as.integer(n_mes), seq_along(esp_bog))) parar("La serie de Bogota debe ser mensual y completa desde enero de 2005.", "Revise la base: faltan o sobran meses. Regenérela con construccion_mensual.R (ejecutar_la_base = TRUE).")
 cat("Base leída:", nrow(base), "filas |", length(esp_bog), "meses de Bogota\n")
 
 
@@ -966,7 +966,7 @@ if (is.null(anio_corte)) anio_corte <- corte_auto_anio
 # ---- módulo: informe_02_modelo.R ----
 # ---- 3. CARGAR EL INFORME MODELO ----------------------------------------
 ruta_modelo <- file.path(carpeta_informe, archivo_modelo)
-if (!file.exists(ruta_modelo)) parar(paste0("No encuentro el informe modelo: ", ruta_modelo), "Copie el informe del mes anterior en la carpeta informe con el nombre indicado en archivo_modelo (ejecutar_informe.R).")
+if (!file.exists(ruta_modelo)) parar(paste0("No encuentro el informe modelo: ", ruta_modelo), "Copie el informe del mes anterior en la carpeta informe con el nombre indicado en archivo_modelo.")
 wb <- suppressWarnings(loadWorkbook(ruta_modelo))
 original_hojas <- names(wb)
 if (is.null(hojas_a_generar)) hojas_a_generar <- original_hojas
@@ -1141,7 +1141,7 @@ for (hoja in names(wb)) {
     r_new <- r0 + j
     fm_new <- seq(f0, by = "month", length.out = j + 1)[j + 1]
     a_new <- as.integer(format(fm_new, "%Y")); m_new <- as.integer(format(fm_new, "%m"))
-    if ((a_new - 2005) * 12 + m_new > length(esp_bog)) parar(paste0("La base no llega hasta ", format(fm_new, "%Y-%m"), " en Bogota."), "Actualice la base (EJECUTAR_BASE.bat) o fije mes_corte/anio_corte.")
+    if ((a_new - 2005) * 12 + m_new > length(esp_bog)) parar(paste0("La base no llega hasta ", format(fm_new, "%Y-%m"), " en Bogota."), "Actualice la base (construccion_mensual.R) o fije mes_corte/anio_corte.")
     for (cc in c(14, 15, 16, 18)) {          # N año, O mes, P dato de la base, R promedio 12 meses
       kk <- which(sd$rows == r0 & sd$cols == cc)
       ft <- formula_celda(sd, r0, cc)
