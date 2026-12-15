@@ -1,0 +1,15 @@
+# Datos e informes: no se suben al repositorio (son archivos de trabajo de la entidad)
+datos_crudos/*
+base_final/*
+informe/*
+salidas/*
+!datos_crudos/.gitkeep
+!base_final/.gitkeep
+!informe/.gitkeep
+!salidas/.gitkeep
+
+# R / Excel
+.Rhistory
+.RData
+.Rproj.user/
+~$*.xlsx
